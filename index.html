@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>E-Commerce Website</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #222;
+            color: #fff;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .product {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .product img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        .cart {
+            background: #fff;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 8px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+
+        .remove {
+            background: red;
+        }
+
+        .total {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>My E-Commerce Store</h1>
+    </header>
+
+    <section class="products" id="products"></section>
+
+    <div class="cart">
+        <h2>Shopping Cart</h2>
+        <div id="cartItems"></div>
+        <p class="total">Total: ₹<span id="total">0</span></p>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "T-Shirt", price: 499, img: "https://th.bing.com/th/id/OIP.dzOK0zGX_v-hANB0bLPeDwHaHa?w=179&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" },
+            { id: 2, name: "Shoes", price: 1499, img: "https://th.bing.com/th/id/OIP.lbeeWxy7MWsXgCtaMirPkgHaHa?w=187&h=187&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" },
+            { id: 3, name: "Watch", price: 999, img: "https://th.bing.com/th/id/OIP.g-ArqlvZAeGud5ibmhcEQgHaHa?w=177&h=150&c=6&o=7&dpr=1.3&pid=1.7&rm=3" },
+            { id: 4, name: "Headphones", price: 1999, img: "data:image/webp;base64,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" }
+        ];
+
+        const productsDiv = document.getElementById("products");
+        const cartItemsDiv = document.getElementById("cartItems");
+        const totalSpan = document.getElementById("total");
+
+        let cart = [];
+
+        function displayProducts() {
+            productsDiv.innerHTML = "";
+            products.forEach(p => {
+                productsDiv.innerHTML += `
+      <div class="product">
+        <img src="${p.img}">
+        <h3>${p.name}</h3>
+        <p>₹${p.price}</p>
+        <button onclick="addToCart(${p.id})">Add to Cart</button>
+      </div>
+    `;
+            });
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            displayCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            displayCart();
+        }
+
+        function displayCart() {
+            cartItemsDiv.innerHTML = "";
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                cartItemsDiv.innerHTML += `
+      <div class="cart-item">
+        <span>${item.name} - ₹${item.price}</span>
+        <button class="remove" onclick="removeFromCart(${index})">X</button>
+      </div>
+    `;
+            });
+
+            totalSpan.innerText = total;
+        }
+
+        displayProducts();
+    </script>
+
+</body>
+
+</html>
